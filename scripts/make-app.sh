@@ -5,18 +5,17 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 
 universal=${UNIVERSAL:-0}
-if [ "$universal" = "1" ]; then
-  build_dir="apple/.build/apple/Products/Release"
-else
-  build_dir="apple/.build/release"
-fi
-
 swift_arch=""
 if [ "$universal" = "1" ]; then
   swift_arch="--arch arm64 --arch x86_64"
 fi
 
 swift build -c release --package-path apple $swift_arch
+# Ask SwiftPM where this build's products went: the multi-arch layout
+# moved between toolchains (.build/apple/Products/Release in Xcode 26,
+# .build/out/Products/Release in Xcode 27), and a hard-coded path can
+# package stale products left behind by an older toolchain.
+build_dir=$(swift build -c release --package-path apple $swift_arch --show-bin-path)
 
 bin="$build_dir/Margins"
 if [ ! -f "$bin" ]; then
