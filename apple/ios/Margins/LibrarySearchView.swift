@@ -28,14 +28,7 @@ struct LibrarySearchView: View {
     let mode: Mode
 
     /// A passage marked for the notebook sheet (browse mode).
-    @State private var pendingAdd: AddCandidate?
-
-    /// A passage-like result awaiting a target notebook.
-    private struct AddCandidate: Identifiable {
-        let id = UUID()
-        let source: PassageSource
-        let preview: String
-    }
+    @State private var pendingAdd: NotebookAddCandidate?
 
     private var queryBinding: Binding<String> {
         Binding(get: { search.query }, set: { search.setQuery($0) })
@@ -242,7 +235,7 @@ struct LibrarySearchView: View {
         .foregroundStyle(.primary)
         .modifier(
             AddToNotebookSwipe(item: item) { source in
-                pendingAdd = AddCandidate(source: source, preview: snippet)
+                pendingAdd = NotebookAddCandidate(source: source, preview: snippet)
             })
     }
 
@@ -263,11 +256,6 @@ struct LibrarySearchView: View {
 private struct AddToNotebookSwipe: ViewModifier {
     let item: LibrarySearchItem
     let onAdd: (PassageSource) -> Void
-
-    init(item: LibrarySearchItem, onAdd: @escaping (PassageSource) -> Void) {
-        self.item = item
-        self.onAdd = onAdd
-    }
 
     func body(content: Content) -> some View {
         if let source = LibrarySearch.passageSource(for: item) {

@@ -24,7 +24,6 @@ esac
 out_dir=$1
 shift
 [ -d "$out_dir" ] || fail "output directory does not exist: $out_dir"
-[ $# -ge 1 ] || fail "no artifacts given"
 
 for artifact in "$@"; do
   case "$artifact" in

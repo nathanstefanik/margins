@@ -33,8 +33,6 @@ OUT_DIR = REPO_ROOT / "apple" / "Tests" / "MarginsModelTests" / "Fixtures" / "re
 # Fixed DOS timestamp (2024-01-01 00:00:00) so reruns produce identical bytes.
 ZIP_DATE_TIME = (2024, 1, 1, 0, 0, 0)
 
-REF_LORES = 0  # color type 2 = truecolor; keep the byte small
-
 
 def png_bytes(width: int, height: int) -> bytes:
     """A deterministic 3:2 raster image: two solid bands and a checkered
@@ -117,7 +115,6 @@ def chapter_xhtml(
     title: str,
     section: int,
     paragraphs: int,
-    extra_head: str = "",
     extra_body: str = "",
     direction: str = "ltr",
 ) -> str:
@@ -131,7 +128,7 @@ def chapter_xhtml(
   <meta charset="utf-8"/>
   <title>{title}</title>
   <link rel="stylesheet" type="text/css" href="css/publisher.css"/>
-  {extra_head}
+  
 </head>
 <body>
   <h1 id="heading-{section}">{title}</h1>

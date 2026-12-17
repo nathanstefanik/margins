@@ -264,9 +264,7 @@ public final class ReaderModel {
     ) {
         let safeTotal = max(totalPages, 0)
         let previousProgress = progress
-        let previousChapterIndex = chapter.flatMap { current in
-            book.flatMap { $0.chapters.firstIndex(where: { $0.key == current.key }) }
-        }
+        let previousChapterIndex = currentChapterIndex
         let previousCfi = currentCfi
         let startChapter = href.flatMap { rawHref in
             book.flatMap { meta in Self.chapter(forHref: rawHref, in: meta) }
@@ -290,7 +288,7 @@ public final class ReaderModel {
             totalPages: safeTotal,
             endPage: verifiedEndPage
         )
-        if let href, let match = startChapter {
+        if let match = startChapter {
             if match.key != chapter?.key {
                 flushNoteSave()
                 jumpFragmentOverride = nil

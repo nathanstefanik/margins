@@ -638,15 +638,15 @@ class DistributeHappyPathTests(unittest.TestCase):
     def setUp(self):
         self.groups = [group(GROUP_INTERNAL, True), group(GROUP_EXTERNAL, False)]
 
-    def distribute(self, tmp, docs, manifest_overrides=None, responder=None):
+    def distribute(self, tmp, docs, manifest_overrides=None, responder=None, groups=None):
         manifest_path = write_manifest(tmp, **(manifest_overrides or {}))
         inspector = QueuedInspector(docs)
         log = CallLog(responder)
-        with mock.patch.object(asc, "groups_for_app", return_value=self.groups):
+        with mock.patch.object(asc, "groups_for_app", return_value=groups or self.groups):
             with mock.patch.object(asc, "inspect_build", inspector):
                 with mock.patch.object(asc, "request", log):
                     outcome = asc.distribute(manifest_path)
-        return outcome, log, inspector, manifest_path
+        return outcome, log, inspector
 
     def test_happy_distribution_verifies_after_state(self):
         ios_before = build_document(
@@ -672,7 +672,7 @@ class DistributeHappyPathTests(unittest.TestCase):
             BUILD_MAC: [mac_before, mac_after],
         }
         with tempfile.TemporaryDirectory() as tmp:
-            outcome, log, inspector, manifest_path = self.distribute(
+            outcome, log, inspector = self.distribute(
                 tmp, docs, manifest_overrides={"submitExternalReview": True}
             )
             self.assertEqual(outcome, 0)
@@ -765,16 +765,14 @@ class DistributeHappyPathTests(unittest.TestCase):
                         group_ids=[item["id"] for item in active],
                     )
                     docs = {BUILD_IOS: [ios_before, ios_after]}
-                    manifest_path = write_manifest(
-                        tmp, builds={"IOS": BUILD_IOS}, notes={"IOS": "ios notes"},
-                        **overrides,
+                    outcome, log, _ = self.distribute(
+                        tmp, docs, groups=active,
+                        manifest_overrides={
+                            "builds": {"IOS": BUILD_IOS},
+                            "notes": {"IOS": "ios notes"},
+                            **overrides,
+                        },
                     )
-                    inspector = QueuedInspector(docs)
-                    log = CallLog()
-                    with mock.patch.object(asc, "groups_for_app", return_value=active):
-                        with mock.patch.object(asc, "inspect_build", inspector):
-                            with mock.patch.object(asc, "request", log):
-                                outcome = asc.distribute(manifest_path)
                     self.assertEqual(outcome, 0)
                     self.assertEqual(log.posts_to("/v1/betaAppReviewSubmissions"), [])
 
@@ -787,17 +785,11 @@ class DistributeHappyPathTests(unittest.TestCase):
                 external_state="PROCESSING",
             )
             docs = {BUILD_IOS: [ios_before, ios_after]}
-            manifest_path = write_manifest(
-                tmp, builds={"IOS": BUILD_IOS}, notes={"IOS": "ios notes"},
-                submitExternalReview=True,
-            )
-            inspector = QueuedInspector(docs)
-            log = CallLog()
-            with mock.patch.object(asc, "groups_for_app", return_value=self.groups):
-                with mock.patch.object(asc, "inspect_build", inspector):
-                    with mock.patch.object(asc, "request", log):
-                        with self.assertRaises(ValueError):
-                            asc.distribute(manifest_path)
+            with self.assertRaises(ValueError):
+                self.distribute(tmp, docs, manifest_overrides={
+                    "builds": {"IOS": BUILD_IOS}, "notes": {"IOS": "ios notes"},
+                    "submitExternalReview": True,
+                })
 
     def test_incomplete_after_state_fails_verification(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -812,16 +804,11 @@ class DistributeHappyPathTests(unittest.TestCase):
                         group_ids=after_groups, auto_notify=after_notify,
                     )
                     docs = {BUILD_IOS: [ios_before, ios_after]}
-                    manifest_path = write_manifest(
-                        tmp, builds={"IOS": BUILD_IOS},
-                        notes={"IOS": "ios notes"},
-                    )
-                    inspector = QueuedInspector(docs)
-                    with mock.patch.object(asc, "groups_for_app", return_value=self.groups):
-                        with mock.patch.object(asc, "inspect_build", inspector):
-                            with mock.patch.object(asc, "request", CallLog()):
-                                with self.assertRaises(ValueError):
-                                    asc.distribute(manifest_path)
+                    with self.assertRaises(ValueError):
+                        self.distribute(tmp, docs, manifest_overrides={
+                            "builds": {"IOS": BUILD_IOS},
+                            "notes": {"IOS": "ios notes"},
+                        })
 
 
 class DistributeReviewErrorTests(unittest.TestCase):
@@ -848,8 +835,8 @@ class DistributeReviewErrorTests(unittest.TestCase):
             ],
         }
 
-    def run_distribution(self, tmp, docs, responder=None):
-        manifest_path = write_manifest(tmp, submitExternalReview=True)
+    def run_distribution(self, tmp, docs, responder=None, **overrides):
+        manifest_path = write_manifest(tmp, submitExternalReview=True, **overrides)
         inspector = QueuedInspector(docs)
         log = CallLog(responder)
         with mock.patch.object(asc, "groups_for_app", return_value=self.groups):
@@ -918,17 +905,11 @@ class DistributeReviewErrorTests(unittest.TestCase):
                     ),
                 ]
             }
-            manifest_path = write_manifest(
-                tmp, builds={"IOS": BUILD_IOS}, notes={"IOS": "ios notes"},
-                submitExternalReview=True,
-            )
-            inspector = QueuedInspector(docs)
-            log = CallLog(responder)
-            with mock.patch.object(asc, "groups_for_app", return_value=self.groups):
-                with mock.patch.object(asc, "inspect_build", inspector):
-                    with mock.patch.object(asc, "request", log):
-                        with self.assertRaises(asc.AppStoreError):
-                            asc.distribute(manifest_path)
+            with self.assertRaises(asc.AppStoreError):
+                self.run_distribution(
+                    tmp, docs, responder,
+                    builds={"IOS": BUILD_IOS}, notes={"IOS": "ios notes"},
+                )
 
     def test_groups_requests_and_review_skipped_when_present(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -946,16 +927,9 @@ class DistributeReviewErrorTests(unittest.TestCase):
                     ),
                 ]
             }
-            manifest_path = write_manifest(
-                tmp, builds={"IOS": BUILD_IOS}, notes={"IOS": "ios notes"},
-                submitExternalReview=True,
+            outcome, log, _ = self.run_distribution(
+                tmp, docs, builds={"IOS": BUILD_IOS}, notes={"IOS": "ios notes"},
             )
-            inspector = QueuedInspector(docs)
-            log = CallLog()
-            with mock.patch.object(asc, "groups_for_app", return_value=self.groups):
-                with mock.patch.object(asc, "inspect_build", inspector):
-                    with mock.patch.object(asc, "request", log):
-                        outcome = asc.distribute(manifest_path)
             self.assertEqual(outcome, 0)
             self.assertEqual(log.posts_to("/v1/betaAppReviewSubmissions"), [])
             self.assertEqual(

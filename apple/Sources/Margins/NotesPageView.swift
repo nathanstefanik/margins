@@ -49,7 +49,9 @@ struct NotesPageView: View {
             titleVisibility: .visible
         ) {
             Button("Clear All Notes", role: .destructive) {
-                clearAllNotes()
+                Task {
+                    await model.clearNotes(bookId: notes.bookId)
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -296,14 +298,6 @@ struct NotesPageView: View {
             } catch {
                 model.errorMessage = String(describing: error)
             }
-        }
-    }
-
-    /// Clears every note for this book. The model recompiles the cached
-    /// compiled page, so the emptied state shows immediately.
-    private func clearAllNotes() {
-        Task {
-            await model.clearNotes(bookId: notes.bookId)
         }
     }
 }

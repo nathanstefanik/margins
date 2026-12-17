@@ -218,7 +218,6 @@ enum EpubFixtureBuilder {
         in directory: URL,
         named filename: String,
         bookTitle: String = "Sample Book",
-        author: String = "Test Author",
         chapters: [ChapterSpec],
         toc: TOCStyle = .none,
         guide: [(type: String, href: String)] = [],
@@ -272,7 +271,7 @@ enum EpubFixtureBuilder {
                     <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">
                       <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
                         <dc:title>\(escape(bookTitle))</dc:title>
-                        <dc:creator>\(escape(author))</dc:creator>
+                        <dc:creator>Test Author</dc:creator>
                         <dc:language>en</dc:language>
                         <dc:identifier id="uid">urn:margins:test</dc:identifier>
                       </metadata>

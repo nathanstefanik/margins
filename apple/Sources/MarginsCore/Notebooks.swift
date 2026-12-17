@@ -313,7 +313,7 @@ public enum Notebooks {
     }
 
     static func parseContent(_ raw: String) throws -> ParsedFile {
-        let (yaml, body) = try splitFrontmatter(raw)
+        let (yaml, body) = try Notes.splitFrontmatter(raw, kind: "notebook")
         let frontmatter = try parseFrontmatter(yaml)
         return ParsedFile(frontmatter: frontmatter, body: body, segments: parseBody(body))
     }
@@ -334,23 +334,6 @@ public enum Notebooks {
             passageCount: passages, wordCount: words,
             createdAt: parsed.frontmatter.createdAt, updatedAt: parsed.frontmatter.updatedAt
         )
-    }
-
-    /// Splits `---\n…\n---\n` off the front of a notebook file — the same
-    /// fence shape chapter notes use.
-    private static func splitFrontmatter(_ raw: String) throws -> (yaml: String, content: String) {
-        guard raw.hasPrefix("---\n") else {
-            throw CoreError.notes("notebook file missing YAML frontmatter")
-        }
-        let afterOpen = raw.index(raw.startIndex, offsetBy: 4)
-        guard let close = raw.range(of: "\n---", range: afterOpen..<raw.endIndex) else {
-            throw CoreError.notes("notebook file missing YAML frontmatter")
-        }
-        var contentStart = close.upperBound
-        if contentStart < raw.endIndex, raw[contentStart] == "\n" {
-            contentStart = raw.index(after: contentStart)
-        }
-        return (String(raw[afterOpen..<close.lowerBound]), String(raw[contentStart...]))
     }
 
     private static func parseFrontmatter(_ yaml: String) throws -> NotebookFrontmatter {
@@ -467,7 +450,7 @@ public enum Notebooks {
         var bookId: String?
         var chapterKey: String?
         var markId: String?
-        for (key, value) in parseAttributes(attributes) {
+        for (key, value) in Marks.parseAttributes(attributes) {
             switch key {
             case "book": bookId = value
             case "chapter": chapterKey = value
@@ -479,52 +462,6 @@ public enum Notebooks {
             let markId, !markId.isEmpty
         else { return nil }
         return PassageRef(bookId: bookId, chapterKey: chapterKey, markId: markId)
-    }
-
-    /// Whitespace-separated `key=value` tokens; values may be double-quoted
-    /// — the same attribute shape mark comments use.
-    private static func parseAttributes(_ attributes: Substring) -> [(String, String)] {
-        var pairs: [(String, String)] = []
-        var index = attributes.startIndex
-
-        while index < attributes.endIndex {
-            if attributes[index].isWhitespace {
-                index = attributes.index(after: index)
-                continue
-            }
-            var key = ""
-            while index < attributes.endIndex,
-                attributes[index] != "=", !attributes[index].isWhitespace
-            {
-                key.append(attributes[index])
-                index = attributes.index(after: index)
-            }
-            guard index < attributes.endIndex, attributes[index] == "=" else {
-                while index < attributes.endIndex, !attributes[index].isWhitespace {
-                    index = attributes.index(after: index)
-                }
-                continue
-            }
-            index = attributes.index(after: index)
-
-            var value = ""
-            if index < attributes.endIndex, attributes[index] == "\"" {
-                index = attributes.index(after: index)
-                while index < attributes.endIndex {
-                    let character = attributes[index]
-                    index = attributes.index(after: index)
-                    if character == "\"" { break }
-                    value.append(character)
-                }
-            } else {
-                while index < attributes.endIndex, !attributes[index].isWhitespace {
-                    value.append(attributes[index])
-                    index = attributes.index(after: index)
-                }
-            }
-            pairs.append((key, value))
-        }
-        return pairs
     }
 
     /// Re-parses a passage block's raw bytes: the ref and cached quote the

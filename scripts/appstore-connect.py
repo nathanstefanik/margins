@@ -362,8 +362,7 @@ def distribute(manifest_path):
         if external and manifest.get("submitExternalReview", False) and platform not in blocked:
             if any(item["attributes"]["betaReviewState"] == "REJECTED" for item in reviews):
                 blocked.append(platform)
-        if external and manifest.get("submitExternalReview", False) and platform not in blocked:
-            if not reviews and detail["externalBuildState"] not in {
+            elif not reviews and detail["externalBuildState"] not in {
                 "WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "READY_FOR_BETA_TESTING", "IN_BETA_TESTING",
             }:
                 raise ValueError(f"Could not verify external beta submission for {platform}")

@@ -112,8 +112,6 @@ let readerNavigationToken = 0;
 // The last target displayed, so `gg` can return to the chapter's anchor
 // rather than the top of the file it happens to share.
 let readerCurrentTarget = null;
-// The most recent text selection (capture UIs consume and clear it).
-let readerLastSelection = null;
 
 // MARK: Desktop page layout (macOS)
 //
@@ -261,10 +259,9 @@ async function readerOpen() {
       const text = contents && contents.window
         ? String(contents.window.getSelection())
         : "";
-      readerLastSelection = { cfiRange: cfiRange, text: text };
       readerPost({ type: "selected", cfiRange: cfiRange, text: text });
     } catch (error) {
-      readerLastSelection = null;
+      // A selection that cannot be read is not reported.
     }
   });
   // Page counts for the running footer: epub.js emits `relocated` with
@@ -1202,9 +1199,7 @@ function readerDisplay(href) {
   if (!href) {
     return;
   }
-  readerDisplayTarget(href).catch((error) => {
-    readerShowError(error);
-  });
+  readerDisplayTarget(href).catch(readerShowError);
 }
 
 // The single navigation path: displays a target and, when it carries a
@@ -1465,13 +1460,7 @@ window.readerPageLayoutState = function () {
     desktop: readerIsDesktop,
     // True while layout work or a navigation is queued or in flight; tests
     // wait on this instead of guessing at engine timings.
-    settling: !!(
-      readerLayoutInFlight ||
-      readerRelayoutTimer !== null ||
-      readerLayoutUpdateTimer !== null ||
-      readerLayoutFrame !== null ||
-      readerPendingNavigations > 0
-    ),
+    settling: readerLayoutWorkPending() || readerPendingNavigations > 0,
   };
 };
 // Capture support (see readerResolveSpineTarget note): highlight a mark's
@@ -1510,11 +1499,9 @@ window.readerClearSelection = function () {
   } catch (error) {
     // A stale selection is nothing to fail over.
   }
-  readerLastSelection = null;
 };
 window.readerCurrentCfi = function () {
-  const location = readerRendition ? readerRendition.currentLocation() : null;
-  return location && location.start ? location.start.cfi : null;
+  return readerRendition ? readerStartCfiOf(readerRendition) : null;
 };
 
 // MARK: Reveal (jump to context)

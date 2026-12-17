@@ -330,8 +330,8 @@ final class ReaderLayoutHarness {
     func waitForRelocation(after count: Int, timeout: TimeInterval = 30) async throws -> [String: Any] {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
-            if messages.filter({ $0["type"] as? String == "relocated" }).count > count,
-                let last = messages.last(where: { $0["type"] as? String == "relocated" })
+            if relocationCount > count,
+                let last = lastRelocation
             {
                 return last
             }
@@ -344,7 +344,7 @@ final class ReaderLayoutHarness {
     }
 
     var relocationCount: Int {
-        messages.filter { $0["type"] as? String == "relocated" }.count
+        messageCount(of: "relocated")
     }
 
     func messageCount(of type: String) -> Int {

@@ -189,7 +189,7 @@ struct BookDetailView: View {
 
     private func outlineRow(_ row: OutlineRow) -> some View {
         Button {
-            openReader(row)
+            reader.open(book: book, chapter: row.chapter, fragment: row.jumpFragment)
         } label: {
             HStack(spacing: 12) {
                 switch row.kind {
@@ -252,7 +252,7 @@ struct BookDetailView: View {
 
     private func noteRow(_ row: LibraryModel.ChapterNoteRow) -> some View {
         Button {
-            openReader(row.chapter)
+            reader.open(book: book, chapter: row.chapter)
         } label: {
             HStack(spacing: 12) {
                 Text("\(row.chapter.index + 1)")
@@ -279,14 +279,6 @@ struct BookDetailView: View {
             parts.append("updated \(LibraryModel.dateText(updated))")
         }
         return parts.joined(separator: " · ")
-    }
-
-    private func openReader(_ row: OutlineRow) {
-        reader.open(book: book, chapter: row.chapter, fragment: row.jumpFragment)
-    }
-
-    private func openReader(_ chapter: ChapterMeta) {
-        reader.open(book: book, chapter: chapter)
     }
 
     private var addedText: String {

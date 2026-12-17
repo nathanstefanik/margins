@@ -1,5 +1,4 @@
 import AppKit
-import MarginsCore
 import MarginsModel
 import SwiftUI
 

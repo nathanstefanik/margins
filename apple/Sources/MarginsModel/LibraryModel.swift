@@ -129,12 +129,7 @@ public final class LibraryModel {
             if selectedBookID != nil, books.contains(where: { $0.id == selectedBookID }) {
                 await loadSelectedBook()
             } else {
-                selectedBook = nil
-                selectedBookID = nil
-                selectedBookNotesIndex = []
-                selectedBookBookmarks = []
-                compiledNotes = nil
-                detailMode = .book
+                await selectBook(id: nil)
             }
         } catch {
             errorMessage = String(describing: error)
@@ -193,12 +188,7 @@ public final class LibraryModel {
         }
         do {
             try await store.setLibraryRoot(path: path)
-            selectedBookID = nil
-            selectedBook = nil
-            selectedBookNotesIndex = []
-            selectedBookBookmarks = []
-            compiledNotes = nil
-            detailMode = .book
+            await selectBook(id: nil)
             await refresh()
         } catch {
             errorMessage = String(describing: error)
@@ -729,10 +719,7 @@ public final class LibraryModel {
     public func chapterEndContent(
         for chapter: ChapterMeta, in book: BookMeta
     ) async -> ChapterEndContent {
-        guard let store else {
-            return ChapterEndContent.make(for: chapter, in: book, body: "", marks: [])
-        }
-        let note = try? await store.getChapterNote(bookId: book.id, chapterKey: chapter.key)
+        let note = try? await store?.getChapterNote(bookId: book.id, chapterKey: chapter.key)
         return ChapterEndContent.make(
             for: chapter, in: book, body: note?.body ?? "", marks: note?.marks ?? [])
     }
@@ -867,18 +854,9 @@ public final class LibraryModel {
     }
 
     private func notesDidChange(bookId: String) async {
-        await refreshCompiledNotesAfterSave(bookId: bookId)
+        // An open compiled page recompiles so returning to it is current.
+        if detailMode == .notes { await recompileCompiledNotesIfCached(bookId: bookId) }
         await onBookNotesChanged?(bookId)
-    }
-
-    /// The compiled notes page keeps its snapshot while a reader session
-    /// is open on top of it (`detailMode` stays `.notes` and Esc falls back
-    /// to the page), so a save recompiles it in the background and
-    /// returning to the page shows the new content. The outline/contents
-    /// tab choice is preserved.
-    private func refreshCompiledNotesAfterSave(bookId: String) async {
-        guard detailMode == .notes, compiledNotes?.bookId == bookId else { return }
-        await recompileCompiledNotesIfCached(bookId: bookId)
     }
 
     /// Recompiles a cached compiled-notes page for `bookId` in the

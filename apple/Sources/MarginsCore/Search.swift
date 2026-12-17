@@ -642,16 +642,7 @@ extension [Token] {
         return false
     }
 
-    // String-term variants kept for direct unit tests of the tokenizer.
-    func prefixMatches(_ term: String) -> Int {
-        count { $0.text.hasPrefix(term) }
-    }
-
-    func matchedRanges(_ terms: [String]) -> [MatchRange] {
-        filter { token in terms.contains { token.text.hasPrefix($0) } }
-            .map { MatchRange(start: $0.start16, end: $0.end16) }
-    }
-
+    // String-term variant kept for direct unit tests of the tokenizer.
     func isPhraseMatch(_ terms: [String]) -> Bool {
         guard terms.count >= 2, count >= terms.count else { return false }
         for start in 0...(count - terms.count) {

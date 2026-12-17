@@ -103,13 +103,7 @@ public final class LibrarySearch {
 
     /// Clears the query and results (sheet dismissed).
     public func reset() {
-        task?.cancel()
-        task = nil
-        generation += 1
-        query = ""
-        captured = []
-        fullText = []
-        isSearching = false
+        setQuery("")
     }
 
     // MARK: Grouping (pure)

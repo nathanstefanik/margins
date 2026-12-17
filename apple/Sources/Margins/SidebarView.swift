@@ -53,7 +53,8 @@ struct SidebarView: View {
                             }
                             .contextMenu {
                                 Button("Remove…", role: .destructive) {
-                                    requestRemoval(of: book)
+                                    bookPendingRemoval = book
+                                    showingRemovalDialog = true
                                 }
                             }
                     }
@@ -122,7 +123,7 @@ struct SidebarView: View {
             presenting: bookPendingRemoval
         ) { book in
             Button("Remove", role: .destructive) {
-                removeBook(book)
+                Task { await model.removeBook(id: book.id) }
             }
         } message: { book in
             Text(
@@ -149,14 +150,5 @@ struct SidebarView: View {
                 Task { await clubs.selectClub(id: id) }
             }
         }
-    }
-
-    private func requestRemoval(of book: BookSummary) {
-        bookPendingRemoval = book
-        showingRemovalDialog = true
-    }
-
-    private func removeBook(_ book: BookSummary) {
-        Task { await model.removeBook(id: book.id) }
     }
 }

@@ -56,7 +56,7 @@ struct ChapterEndView: View {
                     .foregroundStyle(Paper.secondaryInk(theme))
 
                 HStack(spacing: 12) {
-                    Button("Write a thought") { writeThought() }
+                    Button("Write a thought") { Self.leave(chapter, writing: true, reader: reader) }
                         .buttonStyle(.borderedProminent)
                     Button("Continue") { reader.dismissChapterEnd() }
                         .buttonStyle(.bordered)
@@ -73,12 +73,6 @@ struct ChapterEndView: View {
             guard let book = reader.book else { return }
             content = await model.chapterEndContent(for: chapter, in: book)
         }
-    }
-
-    /// Step back into the finished chapter and open the notes pane on it
-    /// (the reader has already advanced into the successor).
-    private func writeThought() {
-        Self.leave(chapter, writing: true, reader: reader)
     }
 
     /// Leave the chapter-end page. `writing` also steps the reader back

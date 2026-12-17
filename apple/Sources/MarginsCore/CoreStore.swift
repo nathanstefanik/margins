@@ -211,11 +211,7 @@ public actor CoreStore {
     /// Renders the book's notes as markdown (the export/copy payload).
     /// `options` of `nil` uses the core defaults.
     public func renderNotesMarkdown(bookId: String, options: ExportOptions?) throws -> String {
-        let bookDir = library.bookDir(bookId)
-        guard FileStore.exists(bookDir.appendingPathComponent("meta.json")) else {
-            throw CoreError.library("book not found: \(bookId)")
-        }
-        let compiled = try Compile.bookNotes(bookDir: bookDir)
+        let compiled = try compiledNotes(bookId: bookId)
         return Compile.renderMarkdown(compiled, options: options ?? .default)
     }
 

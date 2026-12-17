@@ -170,7 +170,7 @@ public enum ClubCompile {
         for snapshot in active {
             guard let member = membersById[snapshot.memberId] else { continue }
             chapterCount = max(chapterCount, snapshot.chapterCount)
-            lastUpdatedAt = later(lastUpdatedAt, snapshot.updatedAt)
+            lastUpdatedAt = Compile.later(lastUpdatedAt, snapshot.updatedAt)
             let isSelf = snapshot.memberId == viewerId
 
             for chapter in snapshot.chapters {
@@ -405,11 +405,5 @@ public enum ClubCompile {
             chapter.hiddenMemberCount == 1
             ? "1 other member's" : "\(chapter.hiddenMemberCount) other members'"
         return "_\(who) notes are hidden until you finish this chapter._"
-    }
-
-    private static func later(_ a: Date?, _ b: Date?) -> Date? {
-        guard let a else { return b }
-        guard let b else { return a }
-        return max(a, b)
     }
 }

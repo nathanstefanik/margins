@@ -252,7 +252,7 @@ public enum Marks {
     }
 
     /// Whitespace-separated `key=value` tokens; values may be double-quoted.
-    private static func parseAttributes(_ attributes: Substring) -> [(String, String)] {
+    static func parseAttributes(_ attributes: Substring) -> [(String, String)] {
         var pairs: [(String, String)] = []
         var index = attributes.startIndex
 
