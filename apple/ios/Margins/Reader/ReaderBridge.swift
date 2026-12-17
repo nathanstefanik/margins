@@ -118,8 +118,6 @@ final class ReaderBridge: NSObject {
     var callbacks = ReaderCallbacks()
     /// The latest completed text selection, for the edit-menu actions.
     private(set) var latestSelection: ReaderSelection?
-    /// Set by the scene: any user-driven page turn hides the chrome.
-    var onUserPageTurn: (() -> Void)?
 
     init(model: LibraryModel, reader: ReaderModel) {
         self.model = model

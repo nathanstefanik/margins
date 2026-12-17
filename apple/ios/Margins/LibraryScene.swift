@@ -180,36 +180,34 @@ struct LibraryScene: View {
             ScrollView {
                 libraryStatusHeader
                 continueCard
-                if !library.books.isEmpty {
-                    LazyVGrid(
-                        columns: [
-                            GridItem(.adaptive(minimum: 104, maximum: 160), spacing: DesignTokens.Spacing.gridCell)
-                        ],
-                        spacing: DesignTokens.Spacing.grid
-                    ) {
-                        let shelves = nonEmptyShelves
-                        if shelves.count == 1 {
-                            // One shelf: plain grid, no heading needed.
-                            ForEach(shelves[0].books) { book in
-                                shelfCell(book)
-                            }
-                        } else {
-                            ForEach(shelves, id: \.name) { shelf in
-                                Section {
-                                    ForEach(shelf.books) { book in
-                                        shelfCell(book)
-                                    }
-                                } header: {
-                                    Text(shelf.name)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(.secondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
+                LazyVGrid(
+                    columns: [
+                        GridItem(.adaptive(minimum: 104, maximum: 160), spacing: DesignTokens.Spacing.gridCell)
+                    ],
+                    spacing: DesignTokens.Spacing.grid
+                ) {
+                    let shelves = nonEmptyShelves
+                    if shelves.count == 1 {
+                        // One shelf: plain grid, no heading needed.
+                        ForEach(shelves[0].books) { book in
+                            shelfCell(book)
+                        }
+                    } else {
+                        ForEach(shelves, id: \.name) { shelf in
+                            Section {
+                                ForEach(shelf.books) { book in
+                                    shelfCell(book)
                                 }
+                            } header: {
+                                Text(shelf.name)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
                     }
-                    .padding()
                 }
+                .padding()
             }
         }
     }

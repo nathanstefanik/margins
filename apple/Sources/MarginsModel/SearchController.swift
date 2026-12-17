@@ -81,7 +81,7 @@ public final class SearchController {
             try? await sleep(delay)
             guard !Task.isCancelled, let self, self.generation == myGeneration else { return }
             let searched = self.query
-            let hits = await self.execute(searched)
+            let hits = await self.executor?(searched) ?? []
             guard !Task.isCancelled, self.generation == myGeneration else { return }
             self.apply(hits, for: searched)
         }
@@ -108,20 +108,7 @@ public final class SearchController {
 
     /// Clears transient state when the palette closes; recents persist.
     public func reset() {
-        task?.cancel()
-        task = nil
-        generation += 1
-        query = ""
-        results = []
-        totalResults = 0
-        isTruncated = false
-        isSearching = false
-        selection = nil
-    }
-
-    private func execute(_ text: String) async -> [NoteSearchHit] {
-        guard let executor else { return [] }
-        return await executor(text)
+        setQuery("")
     }
 
     private func apply(_ hits: [NoteSearchHit], for text: String) {

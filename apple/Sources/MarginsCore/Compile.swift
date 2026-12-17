@@ -264,7 +264,7 @@ public enum Compile {
         return min(a, b)
     }
 
-    private static func later(_ a: Date?, _ b: Date?) -> Date? {
+    static func later(_ a: Date?, _ b: Date?) -> Date? {
         guard let a else { return b }
         guard let b else { return a }
         return max(a, b)

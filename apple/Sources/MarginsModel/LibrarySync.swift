@@ -218,7 +218,7 @@ public actor LibrarySync {
             report.failures.append("snapshot: iCloud account unavailable")
             return report
         }
-        if let stored = manifest.identity, currentIdentity != nil,
+        if let stored = manifest.identity,
             await !remote.identityMatches(stored)
         {
             // A different account's remote shares nothing with this base;

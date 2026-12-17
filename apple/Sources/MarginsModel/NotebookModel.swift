@@ -284,13 +284,12 @@ public final class NotebookModel {
     /// prose keeps the local text — the user may have typed while the
     /// save was in flight. A shape mismatch (shouldn't happen) reloads.
     private func applySaved(_ saved: Notebook, for notebookId: String) {
-        guard var notebook = current, notebook.summary.id == notebookId else { return }
+        guard let notebook = current, notebook.summary.id == notebookId else { return }
         guard let merged = Self.merged(local: notebook, saved: saved) else {
             Task { await self.open(id: notebookId) }
             return
         }
-        notebook = merged
-        current = notebook
+        current = merged
     }
 
     /// The merge itself, exposed for tests: nil when the shapes differ.

@@ -222,8 +222,8 @@ final class ShellKeyboardController {
             model.moveLibrarySelection(delta)
             return true
         case .openSelectedBook:
-            if model.selectedBookID != nil {
-                openSelectedBook()
+            if let id = model.selectedBookID {
+                Task { await model.openBookResuming(id: id) }
                 return true
             }
             // Nothing selected: Enter is the continue card's button, but
@@ -309,10 +309,5 @@ final class ShellKeyboardController {
 
     private func turnPage(_ direction: Int) {
         ReaderController.evaluateInReader("readerScrollBy(\(direction))")
-    }
-
-    private func openSelectedBook() {
-        guard let id = model.selectedBookID else { return }
-        Task { await model.openBookResuming(id: id) }
     }
 }

@@ -1,4 +1,3 @@
-import MarginsCore
 import SwiftUI
 
 /// Where a passage-like result lands: the reader at `cfi` when one is
@@ -11,17 +10,6 @@ struct PassageTarget: Hashable {
     var cfi: String?
     var revealText: String?
     var markId: String?
-
-    init(
-        bookId: String, chapterKey: String,
-        cfi: String? = nil, revealText: String? = nil, markId: String? = nil
-    ) {
-        self.bookId = bookId
-        self.chapterKey = chapterKey
-        self.cfi = cfi
-        self.revealText = revealText
-        self.markId = markId
-    }
 }
 
 /// Opens a passage in the reader — from search results, notebook cards,

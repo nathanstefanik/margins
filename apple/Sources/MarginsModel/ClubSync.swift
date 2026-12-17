@@ -244,10 +244,7 @@ public struct ClubSync: Sendable {
     public func joinClub(
         code: String, memberId: String, displayName: String
     ) async throws -> Club {
-        guard let normalized = ClubCode.normalize(code) else {
-            throw ClubSyncError.invalidCode
-        }
-        guard let invite = try await engine.lookupInvite(code: normalized) else {
+        guard let invite = try await lookupInvite(code: code) else {
             throw ClubSyncError.unknownCode
         }
         guard invite.expiresAt > Date() else { throw ClubSyncError.expiredCode }

@@ -407,15 +407,15 @@ public enum Notes {
     }
 
     /// Splits `---\n…\n---\n` off the front of a note file.
-    private static func splitFrontmatter(_ raw: String) throws -> (yaml: String, content: String) {
+    static func splitFrontmatter(_ raw: String, kind: String = "note") throws -> (yaml: String, content: String) {
         guard raw.hasPrefix("---\n") else {
-            throw CoreError.notes("note file missing YAML frontmatter")
+            throw CoreError.notes("\(kind) file missing YAML frontmatter")
         }
         let afterOpen = raw.index(raw.startIndex, offsetBy: 4)
         // The first `\n---` after the opening fence closes it, matching the
         // non-greedy legacy regex; the newline after it, if any, is the fence's.
         guard let close = raw.range(of: "\n---", range: afterOpen..<raw.endIndex) else {
-            throw CoreError.notes("note file missing YAML frontmatter")
+            throw CoreError.notes("\(kind) file missing YAML frontmatter")
         }
         var contentStart = close.upperBound
         if contentStart < raw.endIndex, raw[contentStart] == "\n" {

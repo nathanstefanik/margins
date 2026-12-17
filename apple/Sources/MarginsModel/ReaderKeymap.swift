@@ -137,10 +137,7 @@ public final class ReaderKeymap {
             // Book view: pops back from the compiled notes page. Elsewhere
             // on the book detail it is a no-op (the caller returns false
             // and the key passes through untouched).
-            if mode == .library {
-                return [.backToBook]
-            }
-            return []
+            return [.backToBook]
         case "N":
             // Book view (reader closed): the compiled notes page, on `N`.
             return mode == .library ? [.openBookNotes] : []

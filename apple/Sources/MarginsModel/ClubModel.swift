@@ -96,9 +96,7 @@ public final class ClubModel {
                 selectedClub = clubs.first { $0.id == selectedClubID }
                 await loadNotes()
             } else {
-                selectedClubID = nil
-                selectedClub = nil
-                notes = nil
+                await selectClub(id: nil)
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -323,9 +321,7 @@ public final class ClubModel {
         defer { isBusy = false }
         do {
             try await sync.deleteClub(id: id)
-            selectedClubID = nil
-            selectedClub = nil
-            notes = nil
+            await selectClub(id: nil)
             await refresh()
             return true
         } catch {
@@ -343,9 +339,7 @@ public final class ClubModel {
         defer { isBusy = false }
         do {
             try await sync.leaveClub(id: id, memberId: identity.memberId)
-            selectedClubID = nil
-            selectedClub = nil
-            notes = nil
+            await selectClub(id: nil)
             await refresh()
             return true
         } catch {

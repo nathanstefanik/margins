@@ -1,5 +1,4 @@
 import Foundation
-import ZIPFoundation
 
 // Full-text extraction for the plain-file index (docs/commonplace.md
 // "Extraction"): each spine chapter's XHTML is flattened into searchable

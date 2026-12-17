@@ -189,7 +189,7 @@ public final class Library {
             id: id,
             label: label.trimmingCharacters(in: .whitespacesAndNewlines),
             chapterKey: position.chapterKey,
-            epubCfi: position.epubCfi.flatMap { $0.isEmpty ? nil : $0 },
+            epubCfi: newCfi,
             percent: min(max(position.percent, 0), 100),
             createdAt: now,
             updatedAt: now

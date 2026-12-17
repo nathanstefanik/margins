@@ -52,7 +52,7 @@ if [ -n "${MARGINS_KEYCHAIN:-}" ]; then
   trap 'security list-keychains -d user -s $original_keychains' EXIT INT TERM
 fi
 
-UNIVERSAL=1 MARGINS_BUILD_NUMBER="${MARGINS_BUILD_NUMBER:-1}" ./scripts/make-app.sh
+UNIVERSAL=1 ./scripts/make-app.sh
 
 app="$root/build/Margins.app"
 version=$(tr -d '[:space:]' < "$root/apple/VERSION")

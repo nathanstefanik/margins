@@ -54,11 +54,10 @@ public actor CloudKitClubSyncEngine: ClubSyncEngine {
 
     public func currentMemberId() async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
-            container.fetchUserRecordID { recordID, error in
+            container.fetchUserRecordID { recordID, _ in
                 if let recordID {
                     continuation.resume(returning: recordID.recordName)
                 } else {
-                    _ = error
                     continuation.resume(throwing: ClubSyncError.notSignedIn)
                 }
             }
